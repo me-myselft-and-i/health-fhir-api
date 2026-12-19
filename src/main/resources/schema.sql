@@ -1,0 +1,7 @@
+CREATE TABLE patients (
+  mrn VARCHAR(64) PRIMARY KEY,
+  family VARCHAR(64) NOT NULL,
+  given VARCHAR(64) NOT NULL,
+  birth DATE NOT NULL,
+  gender VARCHAR(16) NOT NULL
+);

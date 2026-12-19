@@ -1,0 +1,57 @@
+openapi: 3.0.3
+info:
+  title: Health FHIR API (Interview Prep)
+  version: 0.1.0
+servers:
+  - url: http://localhost:8080
+paths:
+  /Patient:
+    get:
+      summary: Patient lookup by identifier
+      parameters:
+        - in: query
+          name: identifier
+          required: true
+          schema: { type: string }
+          description: "FHIR search: system|value"
+        - in: query
+          name: _count
+          schema: { type: integer, default: 50, maximum: 200 }
+      responses:
+        '200':
+          description: FHIR Patient
+          content:
+            application/fhir+json: {}
+        '422':
+          description: OperationOutcome on invalid params
+          content:
+            application/fhir+json: {}
+  /observations/glucose:
+    get:
+      summary: Get glucose Observations by MRN and date range
+      parameters:
+        - in: query
+          name: mrn
+          required: true
+          schema:
+            type: string
+            pattern: '^[A-Za-z0-9-]+$'
+        - in: query
+          name: date
+          required: false
+          schema:
+            type: string
+          description: "Repeatable FHIR search params: geYYYY-MM-DD and/or leYYYY-MM-DD"
+        - in: query
+          name: _count
+          schema: { type: integer, default: 50, maximum: 200 }
+      responses:
+        '200':
+          description: Bundle of Observations
+          content:
+            application/fhir+json: {}
+        '422':
+          description: OperationOutcome for invalid params
+          content:
+            application/fhir+json: {}
+security: []
