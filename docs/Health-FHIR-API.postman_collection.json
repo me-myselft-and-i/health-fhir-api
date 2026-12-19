@@ -1,0 +1,162 @@
+{
+  "info": {
+    "name": "Health FHIR API (Interview Prep)",
+    "_postman_id": "fhir-api-eb05fff820719179",
+    "description": "Collection for mock OAuth2, Patient lookup, and glucose observations.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Get Token (client_credentials)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "grant_type",
+              "value": "client_credentials",
+              "type": "text"
+            },
+            {
+              "key": "client_id",
+              "value": "{{client_id}}",
+              "type": "text"
+            },
+            {
+              "key": "client_secret",
+              "value": "{{client_secret}}",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/oauth/token",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "oauth",
+            "token"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 200', function(){ pm.response.to.have.status(200); });",
+              "var data = pm.response.json();",
+              "pm.environment.set('access_token', data.access_token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET Patient by identifier",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/fhir+json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/Patient?identifier=https://hosp.example.org/mrn|{{mrn}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "Patient"
+          ],
+          "query": [
+            {
+              "key": "identifier",
+              "value": "https://hosp.example.org/mrn|{{mrn}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 200', function(){ pm.response.to.have.status(200); });",
+              "pm.test('Has identifier', function(){ var b = pm.response.json(); pm.expect(b.identifier.length).to.be.above(0); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET Glucose Observations",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/fhir+json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/observations/glucose?mrn={{mrn}}&date=ge{{ge_date}}&date=le{{le_date}}&_count=50",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "observations",
+            "glucose"
+          ],
+          "query": [
+            {
+              "key": "mrn",
+              "value": "{{mrn}}"
+            },
+            {
+              "key": "date",
+              "value": "ge{{ge_date}}"
+            },
+            {
+              "key": "date",
+              "value": "le{{le_date}}"
+            },
+            {
+              "key": "_count",
+              "value": "50"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 200', function(){ pm.response.to.have.status(200); });",
+              "pm.test('Bundle returned', function(){ var b = pm.response.json(); pm.expect(b.resourceType).to.eql('Bundle'); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

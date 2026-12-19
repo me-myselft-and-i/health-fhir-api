@@ -1,0 +1,33 @@
+#%MUnit 2.0
+name: hl7v2-to-fhir-test
+description: Validate ORU_R01 to FHIR mapping
+configFiles: []
+flows:
+  - test: test_oru_to_fhir_glucose
+    description: |
+      Ensures OBX value maps to Observation.valueQuantity and Patient MRN maps correctly.
+    execute:
+      - set-payload:
+          value: |
+            MSH|^~\&|LAB|HOSP|EHR|HOSP|20250811||ORU^R01|123|P|2.5.1
+            PID|1||12345^^^HOSP^MR||DOE^JANE^^^^^L||19800101|F
+            OBR|1||A123^LAB|2345-7^GLUCOSE^LN|||202508110800
+            OBX|1|NM|2345-7^Glucose^LN||5.6|mmol/L|3.9-7.1|N|||F
+      - transform: # apply DataWeave
+          dw:
+            version: 2.0
+            outputMimeType: application/json
+            body: !include oru_to_fhir.dwl
+    validations:
+      - assert-that: "#[payload.resourceType]"
+        is: "DiagnosticReport"
+      - assert-that: "#[(payload.contained[0].valueQuantity.value) as String]"
+        is: "5.6"
+      - assert-that: "#[payload.subject.identifier.value]"
+        is: "12345"
+      - assert-that: "#[payload.effectiveDateTime]"
+        is: "2025-08-11T08:00:00-04:00"
+      - assert-that: "#[payload.result[0].reference]"
+        is: "#obs-1"
+      - assert-that: "#[(payload.contained[0].referenceRange[0].high.value) as String]"
+        is: "7.1"

@@ -1,0 +1,99 @@
+{
+  "info": {
+    "name": "Health FHIR API Sample",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Get Patient by identifier",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8080/Patient?identifier=https://hosp.example.org/mrn|12345",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "Patient"
+          ],
+          "query": [
+            {
+              "key": "identifier",
+              "value": "https://hosp.example.org/mrn|12345"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get glucose Observations",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8080/observations/glucose?mrn=12345&date=ge2025-08-01&date=le2025-08-11",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "observations",
+            "glucose"
+          ],
+          "query": [
+            {
+              "key": "mrn",
+              "value": "12345"
+            },
+            {
+              "key": "date",
+              "value": "ge2025-08-01"
+            },
+            {
+              "key": "date",
+              "value": "le2025-08-11"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Demo ORU to DiagnosticReport mapping",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8080/demo/oru-to-dr",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "demo",
+            "oru-to-dr"
+          ]
+        }
+      }
+    }
+  ]
+}
